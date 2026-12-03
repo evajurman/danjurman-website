@@ -61,11 +61,43 @@ function generateMediaElement(media, isExtraMedia) {
       return false;
     };
 
+    // if this video _eventually_ has audio, show an audio control on the bottom right
+    // note - at the time of writing, the change event on audio tracks isn't widely supported
+    setTimeout(() => {
+      hasAudio = mediaElement.audioTracks.length > 0;
+      if (hasAudio) {
+        addAudioControl(mediaElement);
+      }
+    }, 2000);
+
     return mediaElement;
   }
 
   // if we couldn't match with some filetype, warn here!
   console.warn(`unknown filetype!`, contentType);
+}
+
+function addAudioControl(mediaElement) {
+  const audioControl = document.createElement("button");
+  audioControl.className = "audioControl";
+
+  const audioGraphic = document.createElement("img");
+  audioGraphic.src = "volume-solid-full.svg";
+  audioGraphic.alt = "Enable Audio";
+  audioControl.appendChild(audioGraphic);
+
+  audioControl.addEventListener("click", () => {
+    if (mediaElement.muted) {
+      mediaElement.muted = false;
+      audioGraphic.src = "./volume-xmark-solid-full.svg";
+      audioGraphic.alt = "Disable Audio";
+    } else {
+      mediaElement.muted = true;
+      audioGraphic.src = "./volume-solid-full.svg";
+      audioGraphic.alt = "Enable Audio";
+    }
+  });
+  mediaElement.insertAdjacentElement("afterend", audioControl);
 }
 
 // function to go through all the loaded art-tile elements (from contentful)
@@ -81,8 +113,15 @@ function processArtTiles() {
 
 // function to generate a single art tile, and save it to our list of artTileElements
 function generateArtTile(artTile) {
-  const { title, media, publication, description, hoverTitle, hidden } =
-    artTile.fields;
+  const {
+    title,
+    media,
+    publication,
+    description,
+    hoverTitle,
+    hidden,
+    hasAudio,
+  } = artTile.fields;
   // create tile
   const artTileElement = document.createElement("art-tile");
   artTileElement.tabIndex = 0;
