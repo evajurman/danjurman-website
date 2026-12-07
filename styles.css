@@ -414,7 +414,7 @@ showcase-image extra-media-wrapper:has(video)::after {
   position: absolute;
   inset: 0;
   background:
-    url(circle-play-solid-full.svg) center / 200px no-repeat,
+    url(circle-play-solid-full.svg) center / 75px no-repeat,
     rgba(231, 229, 217, 0.35);
 }
 
