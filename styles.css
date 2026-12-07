@@ -27,16 +27,12 @@ showcase-image {
   display: flex;
   flex-direction: column;
   min-width: 60%;
+  gap: 4em;
 }
 showcase-image > art-tile {
   margin: 0px;
   display: flex;
   justify-content: center;
-}
-
-showcase-image > img,
-showcase-image > video {
-  margin-top: 4em;
 }
 
 showcase-description {
@@ -395,4 +391,33 @@ button.audioControl {
   border-radius: 100%;
   opacity: 80%;
   border: none;
+}
+
+showcase-image art-tile[data-hide-on-showcase="true"] {
+  display: none;
+}
+
+extra-media-wrapper video {
+  width: 100%;
+}
+
+showcase-image extra-media-wrapper:has(video) {
+  display: block;
+  position: relative;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+showcase-image extra-media-wrapper:has(video)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    url(circle-play-solid-full.svg) center / 200px no-repeat,
+    rgba(231, 229, 217, 0.35);
+}
+
+showcase-image extra-media-wrapper:has(video:playing)::after {
+  background: none;
 }

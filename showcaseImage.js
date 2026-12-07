@@ -33,12 +33,18 @@ function goBack() {
   history.back();
 }
 
+function getArtTileData(artTileElement) {
+  return artTileItems.find(
+    (item) => item.fields.title === artTileElement.getAttribute("data-title"),
+  ).fields;
+}
+
 function getExtraMedia(artTile) {
-  const extraMediaArray = artTileItems.find(
-    (item) => item.fields.title === artTile.getAttribute("data-title"),
-  ).fields.extraMedia;
-  if (extraMediaArray) {
-    return extraMediaArray.map((media) => generateMediaElement(media, true));
+  const { extraMedia, hasAudio } = getArtTileData(artTile);
+  if (extraMedia) {
+    return extraMedia.map((media) =>
+      generateMediaElement(media, true, hasAudio),
+    );
   }
   return [];
 }
@@ -55,6 +61,7 @@ function showcaseImage(artTile) {
   showcaseTile.style.display = "";
   showcaseTile.querySelector("showcase-image").innerHTML = "";
   showcaseTile.querySelector("showcase-image").appendChild(artTile);
+
   // append the other images
   getExtraMedia(artTile).forEach((img) =>
     showcaseTile.querySelector("showcase-image").appendChild(img),

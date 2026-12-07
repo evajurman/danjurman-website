@@ -21,7 +21,7 @@ client
   .catch(console.error);
 
 // function to generate a video or image block, used for art-tiles
-function generateMediaElement(media, isExtraMedia) {
+function generateMediaElement(media, isExtraMedia, hasAudio) {
   if (!media?.fields?.file) {
     console.warn("no file associated with media!", media);
     return null;
@@ -45,12 +45,15 @@ function generateMediaElement(media, isExtraMedia) {
     const mediaElement = document.createElement("video");
     mediaElement.setAttribute(isExtraMedia ? "src" : "data-src", url);
     mediaElement.controls = false;
-    mediaElement.autoplay = true;
     mediaElement.playsInline = true;
     mediaElement.loop = true;
-    mediaElement.muted = true;
     if (window.posterSrc) {
       mediaElement.setAttribute("poster", window.posterSrc);
+    }
+
+    if (!hasAudio) {
+      mediaElement.autoplay = true;
+      mediaElement.muted = true;
     }
 
     // prevent right click / dragging
@@ -61,15 +64,18 @@ function generateMediaElement(media, isExtraMedia) {
       return false;
     };
 
-    // if this video _eventually_ has audio, show an audio control on the bottom right
-    // note - at the time of writing, the change event on audio tracks isn't widely supported
-    setTimeout(() => {
-      hasAudio = mediaElement.audioTracks.length > 0;
-      if (hasAudio) {
-        addAudioControl(mediaElement);
-      }
-    }, 2000);
-
+    if (isExtraMedia && hasAudio) {
+      const wrapper = document.createElement("extra-media-wrapper");
+      wrapper.appendChild(mediaElement);
+      wrapper.addEventListener("click", () => {
+        if (mediaElement.paused) {
+          mediaElement.play();
+        } else {
+          mediaElement.pause();
+        }
+      });
+      return wrapper;
+    }
     return mediaElement;
   }
 
@@ -121,6 +127,7 @@ function generateArtTile(artTile) {
     hoverTitle,
     hidden,
     hasAudio,
+    hidePreviewMediaOnShowcase,
   } = artTile.fields;
   // create tile
   const artTileElement = document.createElement("art-tile");
@@ -132,6 +139,10 @@ function generateArtTile(artTile) {
   artTileElement.setAttribute("data-hover-title", hoverTitle || title);
   artTileElement.setAttribute("data-publication", publication);
   artTileElement.setAttribute("data-description", description || "");
+  artTileElement.setAttribute(
+    "data-hide-on-showcase",
+    hidePreviewMediaOnShowcase || "",
+  );
   const mediaElement = generateMediaElement(media);
   artTileElement.innerHTML = `
 		${mediaElement.outerHTML}
